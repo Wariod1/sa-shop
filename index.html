@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SA Shop Management</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Layout for Desktop / Bottom Nav for Mobile -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-store text-primary"></i> SA Shop</h2>
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" data-target="dashboard" class="active"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a></li>
+                <li><a href="#" data-target="pos"><i class="fas fa-cash-register"></i><span>POS</span></a></li>
+                <li><a href="#" data-target="products"><i class="fas fa-box-open"></i><span>Products</span></a></li>
+                <li><a href="#" data-target="expenses"><i class="fas fa-file-invoice-dollar"></i><span>Expenses</span></a></li>
+                <li><a href="#" data-target="reports"><i class="fas fa-chart-line"></i><span>Reports</span></a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Layout -->
+        <main class="main-content">
+            <!-- Global header (mobile only mainly) -->
+            <header class="mobile-header">
+                <h2><i class="fas fa-store text-primary"></i> SA Shop</h2>
+                <button id="mobile-theme-toggle" class="icon-btn" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
+            </header>
+
+            <!-- Status bar for global balance (visible everywhere) -->
+            <div class="global-status-bar">
+                <div class="status-item">
+                    <span class="status-label">Opening Bal</span>
+                    <span class="status-value font-mono" id="global-opening-balance">0.00</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Current Bal</span>
+                    <span class="status-value success font-mono text-xl" id="global-current-balance">0.00</span>
+                </div>
+            </div>
+
+            <!-- Views -->
+            <section id="dashboard" class="view active-view">
+                <div class="view-header">
+                    <h1>Dashboard</h1>
+                    <p class="subtitle">Overview of today's performance</p>
+                </div>
+                <div id="dashboard-content"></div>
+            </section>
+
+            <section id="pos" class="view">
+                <div class="view-header">
+                    <h1>Point of Sale</h1>
+                </div>
+                <div id="pos-content"></div>
+            </section>
+
+            <section id="products" class="view">
+                <div class="view-header flex-between">
+                    <div>
+                        <h1>Products</h1>
+                        <p class="subtitle">Manage inventory and pricing</p>
+                    </div>
+                    <button class="btn btn-primary" id="btn-add-product-modal"><i class="fas fa-plus"></i> Add Product</button>
+                </div>
+                <div id="products-content"></div>
+            </section>
+
+            <section id="expenses" class="view">
+                <div class="view-header flex-between">
+                    <div>
+                        <h1>Expenses & Purchases</h1>
+                        <p class="subtitle">Track shop outgoing money</p>
+                    </div>
+                    <button class="btn btn-primary" id="btn-add-expense-modal"><i class="fas fa-plus"></i> New Expense</button>
+                </div>
+                <div id="expenses-content"></div>
+            </section>
+
+            <section id="reports" class="view">
+                <div class="view-header">
+                    <h1>Daily Reports</h1>
+                </div>
+                <div id="reports-content"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals Container -->
+    <div id="modals-container">
+        <!-- Product Modal -->
+        <div id="product-modal" class="modal">
+            <div class="modal-content card">
+                <div class="modal-header flex-between">
+                    <h2 id="product-modal-title">Add Product</h2>
+                    <button class="icon-btn close-modal"><i class="fas fa-times"></i></button>
+                </div>
+                <form id="product-form">
+                    <input type="hidden" id="product-id">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="product-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <input type="text" id="product-category" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Buying Price (KES)</label>
+                        <input type="number" step="0.01" id="product-buy" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Selling Price (KES)</label>
+                        <input type="number" step="0.01" id="product-sell" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Quantity</label>
+                        <input type="number" id="product-stock" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mt-3">Save Product</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Checkout Modal -->
+        <div id="checkout-modal" class="modal">
+            <div class="modal-content card">
+                <div class="modal-header flex-between">
+                    <h2>Complete Sale</h2>
+                    <button class="icon-btn close-modal"><i class="fas fa-times"></i></button>
+                </div>
+                <div style="text-align: center; margin-bottom: 24px;">
+                    <p class="subtitle">Total Amount</p>
+                    <h2 class="text-xl text-primary" id="checkout-total">0.00</h2>
+                </div>
+                <form id="checkout-form">
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <select id="checkout-method" required>
+                            <option value="Cash">Cash</option>
+                            <option value="M-Pesa">M-Pesa</option>
+                            <option value="Debt">Debt (Pay Later)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mt-3 btn-lg"><i class="fas fa-check-circle"></i> Confirm Sale</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Expense Modal -->
+        <div id="expense-modal" class="modal">
+            <div class="modal-content card">
+                <div class="modal-header flex-between">
+                    <h2>Add Expense/Purchase</h2>
+                    <button class="icon-btn close-modal"><i class="fas fa-times"></i></button>
+                </div>
+                <form id="expense-form">
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="expense-type" required>
+                            <option value="Expense">General Expense</option>
+                            <option value="Restock">Restock (Purchases)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" id="expense-desc" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (KES)</label>
+                        <input type="number" step="0.01" id="expense-amount" min="1" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mt-3">Save</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Restock Modal -->
+        <div id="restock-modal" class="modal">
+            <div class="modal-content card">
+                <div class="modal-header flex-between">
+                    <h2>Restock Product</h2>
+                    <button class="icon-btn close-modal"><i class="fas fa-times"></i></button>
+                </div>
+                <form id="restock-form">
+                    <input type="hidden" id="restock-product-id">
+                    <div class="form-group">
+                        <label>Product</label>
+                        <input type="text" id="restock-product-name" readonly style="background-color: var(--bg-color); cursor: not-allowed; border-color: transparent;">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity to Add</label>
+                        <input type="number" id="restock-qty" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Total Cost (KES)</label>
+                        <input type="number" step="0.01" id="restock-cost" min="0" required>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Cost will be deducted from balance as an expense</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mt-3"><i class="fas fa-box"></i> Confirm Restock</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- View Receipt Modal -->
+        <div id="view-receipt-modal" class="modal">
+            <div class="modal-content card" style="max-width: 400px;">
+                <div class="modal-header flex-between">
+                    <h2>Sale Receipt</h2>
+                    <button class="icon-btn close-modal"><i class="fas fa-times"></i></button>
+                </div>
+                <div id="receipt-preview-content" style="max-height: 400px; overflow-y: auto; background-color: #fff; color: #000; padding: 10px; border-radius: 8px; margin-bottom: 20px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); border: 1px solid var(--border-color);"></div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-primary" id="btn-print-preview" style="flex: 1;"><i class="fas fa-print"></i> Print</button>
+                    <button type="button" class="btn btn-outline" id="btn-close-receipt" style="flex: 1;">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manual Sale Modal -->
+        <div id="manual-sale-modal" class="modal">
+            <div class="modal-content card" style="max-width: 400px;">
+                <div class="modal-header flex-between">
+                    <h2>Record Missed Sale</h2>
+                    <button class="icon-btn close-modal"><i class="fas fa-times"></i></button>
+                </div>
+                <form id="manual-sale-form">
+                    <p class="subtitle" style="margin-bottom: 16px;">Add a quick money total for sales made before setting up the system today.</p>
+                    <div class="form-group">
+                        <label>Total Amount (KES)</label>
+                        <input type="number" step="0.01" id="manual-sale-amount" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <select id="manual-sale-method" required>
+                            <option value="Cash">Cash</option>
+                            <option value="M-Pesa">M-Pesa</option>
+                            <option value="Debt">Debt (Pay Later)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mt-3 btn-lg"><i class="fas fa-plus-circle"></i> Add to Today's Balance</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Receipt print container -->
+    <div id="receipt-container" class="print-only"></div>
+
+    <script src="db.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
